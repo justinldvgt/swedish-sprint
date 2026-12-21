@@ -28,3 +28,10 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+
+- Learning content (words, grammar topics, reading texts) lives as typed data in `src/data/`; pages only render it. Why: content grows without touching page code.
+- All scoring and scheduling rules (word review intervals, streak, XP, answer checking) are pure functions in `src/lib/progress.ts` and `src/lib/text.ts`, tested in `src/test/`. Why: the rules stay testable without a browser.
+- A learner's progress is one JSON document per user in `learning_progress`, read and written from the browser through `useProgress`. Why: one small record per learner, protected by row-level security.
+- Signed-in pages live under `src/routes/_authenticated/`; its `route.tsx` is the only sign-in gate, and `AuthProvider` holds the only auth listener.

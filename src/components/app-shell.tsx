@@ -1,4 +1,5 @@
-import { Link } from "@tanstack/react-router";
+import { useQueryClient } from "@tanstack/react-query";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { BookOpen, Flame, Headphones, Layers, LogOut, Mic, PenLine, Sun } from "lucide-react";
 import type { ReactNode } from "react";
 
@@ -27,6 +28,15 @@ export function Wordmark() {
 export function AppShell({ children }: { children: ReactNode }) {
   const { state, today } = useProgress();
   const streak = currentStreak(state, today);
+  const queryClient = useQueryClient();
+  const navigate = useNavigate();
+
+  async function signOut() {
+    await queryClient.cancelQueries();
+    queryClient.clear();
+    await supabase.auth.signOut();
+    void navigate({ to: "/auth", replace: true });
+  }
 
   return (
     <div className="min-h-screen bg-background pb-24 md:pb-0">
@@ -61,7 +71,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               variant="ghost"
               size="icon"
               aria-label="Sign out"
-              onClick={() => void supabase.auth.signOut()}
+              onClick={() => void signOut()}
             >
               <LogOut />
             </Button>

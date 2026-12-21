@@ -43,8 +43,8 @@ function Today() {
     { to: "/words", icon: Layers, name: "Words", detail: wordsWaiting > 0 ? `${wordsWaiting} waiting for you` : "All caught up for today" },
     { to: "/grammar", icon: PenLine, name: "Grammar", detail: nextTopic ? `Next: ${nextTopic.title}` : "All eight topics passed" },
     { to: "/reading", icon: BookOpen, name: "Reading", detail: nextReading ? `Next: ${nextReading.title}` : "All texts read" },
-    { to: "/listen", icon: Headphones, name: "Listening", detail: `${state.listened} sentences so far` },
-    { to: "/speak", icon: Mic, name: "Speaking", detail: `${state.spoken} sentences so far` },
+    { to: "/listen", icon: Headphones, name: "Listening", detail: `${state.listened} practised so far` },
+    { to: "/speak", icon: Mic, name: "Speaking", detail: `${state.spoken} practised so far` },
   ] as const;
 
   return (

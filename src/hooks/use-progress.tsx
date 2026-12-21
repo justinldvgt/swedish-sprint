@@ -3,9 +3,7 @@ import {
   createContext,
   useCallback,
   useContext,
-  useEffect,
   useMemo,
-  useRef,
   useState,
   type ReactNode,
 } from "react";
@@ -55,20 +53,6 @@ export function ProgressProvider({ userId, children }: { userId: string; childre
     onError: () => toast.error("Couldn't save your progress. Check your connection."),
   });
 
-  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const pending = useRef<ProgressState | null>(null);
-
-  const flush = useCallback(() => {
-    if (timer.current) clearTimeout(timer.current);
-    timer.current = null;
-    if (pending.current) {
-      save(pending.current);
-      pending.current = null;
-    }
-  }, [save]);
-
-  useEffect(() => flush, [flush]);
-
   const update = useCallback<ProgressValue["update"]>(
     (change) => {
       const current = queryClient.getQueryData<ProgressState>(queryKey);
@@ -76,11 +60,9 @@ export function ProgressProvider({ userId, children }: { userId: string; childre
       const next = change(current);
       if (next === current) return;
       queryClient.setQueryData(queryKey, next);
-      pending.current = next;
-      if (timer.current) clearTimeout(timer.current);
-      timer.current = setTimeout(flush, 500);
+      save(next);
     },
-    [queryClient, queryKey, flush],
+    [queryClient, queryKey, save],
   );
 
   if (query.isPending) {

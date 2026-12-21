@@ -25,7 +25,7 @@ export const Route = createFileRoute("/")({
 });
 
 const parts = [
-  { icon: Layers, name: "Words", text: "100 B1 words that return just before you'd forget them." },
+  { icon: Layers, name: "Words", text: "95 B1 words that return just before you'd forget them." },
   { icon: PenLine, name: "Grammar", text: "Word order, sin/sitt, the s-passive: the eight things that hold A2 back." },
   { icon: BookOpen, name: "Reading", text: "Short texts about life in Sweden, with questions and a glossary." },
   { icon: Headphones, name: "Listening", text: "Hear a sentence, type what you heard." },
