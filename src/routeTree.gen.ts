@@ -10,33 +10,171 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AuthenticatedRouteImport } from './routes/_authenticated'
+import { Route as AuthRouteImport } from './routes/auth'
+import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as AuthenticatedListenRouteImport } from './routes/_authenticated/listen'
+import { Route as AuthenticatedSpeakRouteImport } from './routes/_authenticated/speak'
+import { Route as AuthenticatedTodayRouteImport } from './routes/_authenticated/today'
+import { Route as AuthenticatedWordsRouteImport } from './routes/_authenticated/words'
+import { Route as AuthenticatedGrammarIndexRouteImport } from './routes/_authenticated/grammar.index'
+import { Route as AuthenticatedGrammarTopicIdRouteImport } from './routes/_authenticated/grammar.$topicId'
+import { Route as AuthenticatedReadingIndexRouteImport } from './routes/_authenticated/reading.index'
+import { Route as AuthenticatedReadingTextIdRouteImport } from './routes/_authenticated/reading.$textId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedRoute = AuthenticatedRouteImport.update({
+  id: '/_authenticated',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthRoute = AuthRouteImport.update({
+  id: '/auth',
+  path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ResetPasswordRoute = ResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedListenRoute = AuthenticatedListenRouteImport.update({
+  id: '/listen',
+  path: '/listen',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
+const AuthenticatedSpeakRoute = AuthenticatedSpeakRouteImport.update({
+  id: '/speak',
+  path: '/speak',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
+const AuthenticatedTodayRoute = AuthenticatedTodayRouteImport.update({
+  id: '/today',
+  path: '/today',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
+const AuthenticatedWordsRoute = AuthenticatedWordsRouteImport.update({
+  id: '/words',
+  path: '/words',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
+const AuthenticatedGrammarIndexRoute =
+  AuthenticatedGrammarIndexRouteImport.update({
+    id: '/grammar/',
+    path: '/grammar/',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
+const AuthenticatedGrammarTopicIdRoute =
+  AuthenticatedGrammarTopicIdRouteImport.update({
+    id: '/grammar/$topicId',
+    path: '/grammar/$topicId',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
+const AuthenticatedReadingIndexRoute =
+  AuthenticatedReadingIndexRouteImport.update({
+    id: '/reading/',
+    path: '/reading/',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
+const AuthenticatedReadingTextIdRoute =
+  AuthenticatedReadingTextIdRouteImport.update({
+    id: '/reading/$textId',
+    path: '/reading/$textId',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/auth': typeof AuthRoute
+  '/reset-password': typeof ResetPasswordRoute
+  '/listen': typeof AuthenticatedListenRoute
+  '/speak': typeof AuthenticatedSpeakRoute
+  '/today': typeof AuthenticatedTodayRoute
+  '/words': typeof AuthenticatedWordsRoute
+  '/grammar/$topicId': typeof AuthenticatedGrammarTopicIdRoute
+  '/reading/$textId': typeof AuthenticatedReadingTextIdRoute
+  '/grammar/': typeof AuthenticatedGrammarIndexRoute
+  '/reading/': typeof AuthenticatedReadingIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/auth': typeof AuthRoute
+  '/reset-password': typeof ResetPasswordRoute
+  '/listen': typeof AuthenticatedListenRoute
+  '/speak': typeof AuthenticatedSpeakRoute
+  '/today': typeof AuthenticatedTodayRoute
+  '/words': typeof AuthenticatedWordsRoute
+  '/grammar/$topicId': typeof AuthenticatedGrammarTopicIdRoute
+  '/reading/$textId': typeof AuthenticatedReadingTextIdRoute
+  '/grammar': typeof AuthenticatedGrammarIndexRoute
+  '/reading': typeof AuthenticatedReadingIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/_authenticated': typeof AuthenticatedRouteWithChildren
+  '/auth': typeof AuthRoute
+  '/reset-password': typeof ResetPasswordRoute
+  '/_authenticated/listen': typeof AuthenticatedListenRoute
+  '/_authenticated/speak': typeof AuthenticatedSpeakRoute
+  '/_authenticated/today': typeof AuthenticatedTodayRoute
+  '/_authenticated/words': typeof AuthenticatedWordsRoute
+  '/_authenticated/grammar/$topicId': typeof AuthenticatedGrammarTopicIdRoute
+  '/_authenticated/reading/$textId': typeof AuthenticatedReadingTextIdRoute
+  '/_authenticated/grammar/': typeof AuthenticatedGrammarIndexRoute
+  '/_authenticated/reading/': typeof AuthenticatedReadingIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/auth'
+    | '/reset-password'
+    | '/listen'
+    | '/speak'
+    | '/today'
+    | '/words'
+    | '/grammar/$topicId'
+    | '/reading/$textId'
+    | '/grammar/'
+    | '/reading/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/auth'
+    | '/reset-password'
+    | '/listen'
+    | '/speak'
+    | '/today'
+    | '/words'
+    | '/grammar/$topicId'
+    | '/reading/$textId'
+    | '/grammar'
+    | '/reading'
+  id:
+    | '__root__'
+    | '/'
+    | '/_authenticated'
+    | '/auth'
+    | '/reset-password'
+    | '/_authenticated/listen'
+    | '/_authenticated/speak'
+    | '/_authenticated/today'
+    | '/_authenticated/words'
+    | '/_authenticated/grammar/$topicId'
+    | '/_authenticated/reading/$textId'
+    | '/_authenticated/grammar/'
+    | '/_authenticated/reading/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AuthenticatedRoute: typeof AuthenticatedRouteWithChildren
+  AuthRoute: typeof AuthRoute
+  ResetPasswordRoute: typeof ResetPasswordRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +186,117 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated': {
+      id: '/_authenticated'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AuthenticatedRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth': {
+      id: '/auth'
+      path: '/auth'
+      fullPath: '/auth'
+      preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/reset-password': {
+      id: '/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof ResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated/listen': {
+      id: '/_authenticated/listen'
+      path: '/listen'
+      fullPath: '/listen'
+      preLoaderRoute: typeof AuthenticatedListenRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/speak': {
+      id: '/_authenticated/speak'
+      path: '/speak'
+      fullPath: '/speak'
+      preLoaderRoute: typeof AuthenticatedSpeakRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/today': {
+      id: '/_authenticated/today'
+      path: '/today'
+      fullPath: '/today'
+      preLoaderRoute: typeof AuthenticatedTodayRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/words': {
+      id: '/_authenticated/words'
+      path: '/words'
+      fullPath: '/words'
+      preLoaderRoute: typeof AuthenticatedWordsRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/grammar/': {
+      id: '/_authenticated/grammar/'
+      path: '/grammar'
+      fullPath: '/grammar/'
+      preLoaderRoute: typeof AuthenticatedGrammarIndexRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/grammar/$topicId': {
+      id: '/_authenticated/grammar/$topicId'
+      path: '/grammar/$topicId'
+      fullPath: '/grammar/$topicId'
+      preLoaderRoute: typeof AuthenticatedGrammarTopicIdRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/reading/': {
+      id: '/_authenticated/reading/'
+      path: '/reading'
+      fullPath: '/reading/'
+      preLoaderRoute: typeof AuthenticatedReadingIndexRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/reading/$textId': {
+      id: '/_authenticated/reading/$textId'
+      path: '/reading/$textId'
+      fullPath: '/reading/$textId'
+      preLoaderRoute: typeof AuthenticatedReadingTextIdRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
   }
 }
 
+interface AuthenticatedRouteChildren {
+  AuthenticatedListenRoute: typeof AuthenticatedListenRoute
+  AuthenticatedSpeakRoute: typeof AuthenticatedSpeakRoute
+  AuthenticatedTodayRoute: typeof AuthenticatedTodayRoute
+  AuthenticatedWordsRoute: typeof AuthenticatedWordsRoute
+  AuthenticatedGrammarTopicIdRoute: typeof AuthenticatedGrammarTopicIdRoute
+  AuthenticatedReadingTextIdRoute: typeof AuthenticatedReadingTextIdRoute
+  AuthenticatedGrammarIndexRoute: typeof AuthenticatedGrammarIndexRoute
+  AuthenticatedReadingIndexRoute: typeof AuthenticatedReadingIndexRoute
+}
+
+const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
+  AuthenticatedListenRoute: AuthenticatedListenRoute,
+  AuthenticatedSpeakRoute: AuthenticatedSpeakRoute,
+  AuthenticatedTodayRoute: AuthenticatedTodayRoute,
+  AuthenticatedWordsRoute: AuthenticatedWordsRoute,
+  AuthenticatedGrammarTopicIdRoute: AuthenticatedGrammarTopicIdRoute,
+  AuthenticatedReadingTextIdRoute: AuthenticatedReadingTextIdRoute,
+  AuthenticatedGrammarIndexRoute: AuthenticatedGrammarIndexRoute,
+  AuthenticatedReadingIndexRoute: AuthenticatedReadingIndexRoute,
+}
+
+const AuthenticatedRouteWithChildren = AuthenticatedRoute._addFileChildren(
+  AuthenticatedRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AuthenticatedRoute: AuthenticatedRouteWithChildren,
+  AuthRoute: AuthRoute,
+  ResetPasswordRoute: ResetPasswordRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
