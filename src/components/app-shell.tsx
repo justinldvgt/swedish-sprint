@@ -1,6 +1,6 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { BookOpen, Flame, Headphones, Layers, LogOut, Mic, PenLine, Sun } from "lucide-react";
+import { BookOpen, Flame, Headphones, Layers, LogOut, Mic, Milestone, PenLine, Sun } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -10,6 +10,7 @@ import { currentStreak } from "@/lib/progress";
 
 const items = [
   { to: "/today", label: "Today", icon: Sun },
+  { to: "/path", label: "Path", icon: Milestone },
   { to: "/words", label: "Words", icon: Layers },
   { to: "/grammar", label: "Grammar", icon: PenLine },
   { to: "/reading", label: "Reading", icon: BookOpen },
@@ -82,14 +83,14 @@ export function AppShell({ children }: { children: ReactNode }) {
       <main className="mx-auto max-w-5xl px-4 py-8">{children}</main>
 
       <nav
-        className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-6 border-t bg-card md:hidden"
+        className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-7 border-t bg-card md:hidden"
         aria-label="Main"
       >
         {items.map(({ to, label, icon: Icon }) => (
           <Link
             key={to}
             to={to}
-            className="flex flex-col items-center gap-1 py-2.5 text-[11px] font-medium text-muted-foreground"
+            className="flex flex-col items-center gap-1 py-2.5 text-[10px] font-medium text-muted-foreground"
             activeProps={{ className: "text-primary" }}
           >
             <Icon className="size-5" aria-hidden="true" />

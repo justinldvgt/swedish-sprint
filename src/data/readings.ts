@@ -1,4 +1,7 @@
 import type { Question } from "./grammar";
+import { b2Readings } from "./readings-b2";
+
+export { b2Readings };
 
 export type Reading = {
   id: string;
@@ -10,7 +13,7 @@ export type Reading = {
   questions: Question[];
 };
 
-export const readings: Reading[] = [
+export const b1Readings: Reading[] = [
   {
     id: "fika",
     title: "Fika – mer än en kaffepaus",
@@ -112,5 +115,7 @@ export const readings: Reading[] = [
     ],
   },
 ];
+
+export const readings: Reading[] = [...b1Readings, ...b2Readings];
 
 export const readingById: Map<string, Reading> = new Map(readings.map((r) => [r.id, r]));

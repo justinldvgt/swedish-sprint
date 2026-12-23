@@ -2,7 +2,7 @@ import { Link, createFileRoute } from "@tanstack/react-router";
 import { CheckCircle2 } from "lucide-react";
 
 import { PageHeader } from "@/components/app-shell";
-import { readings } from "@/data/readings";
+import { b1Readings, b2Readings, type Reading } from "@/data/readings";
 import { useProgress } from "@/hooks/use-progress";
 
 export const Route = createFileRoute("/_authenticated/reading/")({
@@ -26,9 +26,19 @@ function ReadingList() {
       <PageHeader eyebrow="Läsning" title="Reading">
         Short texts that get a little harder each time. Read, then answer three questions.
       </PageHeader>
+      <TextList title="A2 → B1" texts={b1Readings} scores={state.readings} />
+      <TextList title="B1 → B2" texts={b2Readings} scores={state.readings} />
+    </>
+  );
+}
+
+function TextList({ title, texts, scores }: { title: string; texts: Reading[]; scores: Record<string, number> }) {
+  return (
+    <section className="mt-8 first-of-type:mt-0">
+      <h2 className="mb-3 text-sm font-semibold uppercase tracking-widest text-muted-foreground">{title}</h2>
       <ul className="grid gap-3 sm:grid-cols-2">
-        {readings.map((text) => {
-          const score = state.readings[text.id];
+        {texts.map((text) => {
+          const score = scores[text.id];
           return (
             <li key={text.id}>
               <Link
@@ -49,14 +59,14 @@ function ReadingList() {
                     <span className="text-muted-foreground">{text.minutes} min</span>
                   )}
                 </div>
-                <h2 className="mt-3 text-xl font-semibold" lang="sv">
+                <h3 className="mt-3 text-xl font-semibold" lang="sv">
                   {text.title}
-                </h2>
+                </h3>
               </Link>
             </li>
           );
         })}
       </ul>
-    </>
+    </section>
   );
 }

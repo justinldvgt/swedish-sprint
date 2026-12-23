@@ -14,6 +14,7 @@ import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as AuthenticatedListenRouteImport } from './routes/_authenticated/listen'
+import { Route as AuthenticatedPathRouteImport } from './routes/_authenticated/path'
 import { Route as AuthenticatedSpeakRouteImport } from './routes/_authenticated/speak'
 import { Route as AuthenticatedTodayRouteImport } from './routes/_authenticated/today'
 import { Route as AuthenticatedWordsRouteImport } from './routes/_authenticated/words'
@@ -44,6 +45,11 @@ const ResetPasswordRoute = ResetPasswordRouteImport.update({
 const AuthenticatedListenRoute = AuthenticatedListenRouteImport.update({
   id: '/listen',
   path: '/listen',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedPathRoute = AuthenticatedPathRouteImport.update({
+  id: '/path',
+  path: '/path',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedSpeakRoute = AuthenticatedSpeakRouteImport.update({
@@ -91,6 +97,7 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/reset-password': typeof ResetPasswordRoute
   '/listen': typeof AuthenticatedListenRoute
+  '/path': typeof AuthenticatedPathRoute
   '/speak': typeof AuthenticatedSpeakRoute
   '/today': typeof AuthenticatedTodayRoute
   '/words': typeof AuthenticatedWordsRoute
@@ -104,6 +111,7 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/reset-password': typeof ResetPasswordRoute
   '/listen': typeof AuthenticatedListenRoute
+  '/path': typeof AuthenticatedPathRoute
   '/speak': typeof AuthenticatedSpeakRoute
   '/today': typeof AuthenticatedTodayRoute
   '/words': typeof AuthenticatedWordsRoute
@@ -119,6 +127,7 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/reset-password': typeof ResetPasswordRoute
   '/_authenticated/listen': typeof AuthenticatedListenRoute
+  '/_authenticated/path': typeof AuthenticatedPathRoute
   '/_authenticated/speak': typeof AuthenticatedSpeakRoute
   '/_authenticated/today': typeof AuthenticatedTodayRoute
   '/_authenticated/words': typeof AuthenticatedWordsRoute
@@ -134,6 +143,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/reset-password'
     | '/listen'
+    | '/path'
     | '/speak'
     | '/today'
     | '/words'
@@ -147,6 +157,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/reset-password'
     | '/listen'
+    | '/path'
     | '/speak'
     | '/today'
     | '/words'
@@ -161,6 +172,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/reset-password'
     | '/_authenticated/listen'
+    | '/_authenticated/path'
     | '/_authenticated/speak'
     | '/_authenticated/today'
     | '/_authenticated/words'
@@ -212,6 +224,13 @@ declare module '@tanstack/react-router' {
       path: '/listen'
       fullPath: '/listen'
       preLoaderRoute: typeof AuthenticatedListenRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/path': {
+      id: '/_authenticated/path'
+      path: '/path'
+      fullPath: '/path'
+      preLoaderRoute: typeof AuthenticatedPathRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/speak': {
@@ -268,6 +287,7 @@ declare module '@tanstack/react-router' {
 
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedListenRoute: typeof AuthenticatedListenRoute
+  AuthenticatedPathRoute: typeof AuthenticatedPathRoute
   AuthenticatedSpeakRoute: typeof AuthenticatedSpeakRoute
   AuthenticatedTodayRoute: typeof AuthenticatedTodayRoute
   AuthenticatedWordsRoute: typeof AuthenticatedWordsRoute
@@ -279,6 +299,7 @@ interface AuthenticatedRouteRouteChildren {
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedListenRoute: AuthenticatedListenRoute,
+  AuthenticatedPathRoute: AuthenticatedPathRoute,
   AuthenticatedSpeakRoute: AuthenticatedSpeakRoute,
   AuthenticatedTodayRoute: AuthenticatedTodayRoute,
   AuthenticatedWordsRoute: AuthenticatedWordsRoute,

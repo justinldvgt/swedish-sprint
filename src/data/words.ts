@@ -1,3 +1,5 @@
+import { b2Themes } from "./words-b2";
+
 export type Word = {
   id: string;
   sv: string;
@@ -5,11 +7,12 @@ export type Word = {
   exampleSv: string;
   exampleEn: string;
   theme: string;
+  level: "B1" | "B2";
 };
 
-type Row = [sv: string, en: string, exampleSv: string, exampleEn: string];
+export type WordRow = [sv: string, en: string, exampleSv: string, exampleEn: string];
 
-const themes: Record<string, Row[]> = {
+const themes: Record<string, WordRow[]> = {
   Work: [
     ["en anställning", "a job, employment", "Hon fick en fast anställning efter sex månader.", "She got a permanent job after six months."],
     ["en erfarenhet", "an experience", "Jag har lång erfarenhet av kundservice.", "I have long experience in customer service."],
@@ -123,20 +126,34 @@ const themes: Record<string, Row[]> = {
   ],
 };
 
-// Interleave the themes so each practice round mixes topics.
-const perTheme = Object.entries(themes).map(([theme, rows]) =>
-  rows.map(
-    ([sv, en, exampleSv, exampleEn]): Word => ({ id: sv, sv, en, exampleSv, exampleEn, theme }),
-  ),
-);
+function toWords(source: Record<string, WordRow[]>, level: Word["level"]): Word[][] {
+  return Object.entries(source).map(([theme, rows]) =>
+    rows.map(
+      ([sv, en, exampleSv, exampleEn]): Word => ({ id: sv, sv, en, exampleSv, exampleEn, theme, level }),
+    ),
+  );
+}
+
+// Interleave the B1 themes so each practice round mixes topics.
+const perTheme = toWords(themes, "B1");
 const longest = Math.max(...perTheme.map((list) => list.length));
 
-export const words: Word[] = Array.from({ length: longest }, (_, i) =>
+export const b1Words: Word[] = Array.from({ length: longest }, (_, i) =>
   perTheme.flatMap((list) => {
     const word = list[i];
     return word ? [word] : [];
   }),
 ).flat();
 
+// B2 words stay grouped by theme: each theme is one step of the B1 → B2 path.
+export const b2Words: Word[] = toWords(b2Themes, "B2").flat();
+
+export const words: Word[] = [...b1Words, ...b2Words];
+
 export const wordIds: string[] = words.map((w) => w.id);
 export const wordById: Map<string, Word> = new Map(words.map((w) => [w.id, w]));
+
+export const wordIdsByTheme: Map<string, string[]> = new Map();
+for (const word of words) {
+  wordIdsByTheme.set(word.theme, [...(wordIdsByTheme.get(word.theme) ?? []), word.id]);
+}

@@ -19,6 +19,8 @@ export const DAILY_GOAL = 50;
 /** Days until a word comes back, by box. A word in box 3 or higher counts as learned. */
 export const INTERVALS = [0, 1, 3, 7, 14, 30] as const;
 export const LEARNED_BOX = 3;
+/** Best quiz score, in percent, that passes a grammar topic. */
+export const GRAMMAR_PASS = 80;
 
 export const emptyProgress: ProgressState = {
   xp: 0,
@@ -95,6 +97,34 @@ export function addXp(state: ProgressState, amount: number, today: string): Prog
     streak: sameDay ? state.streak : currentStreak(state, today) + 1,
     lastActiveDay: today,
   };
+}
+
+export type UnitContent = { wordIds: string[]; grammarId: string; readingId: string };
+
+export type UnitProgress = {
+  wordsDone: number;
+  wordsTotal: number;
+  grammarPassed: boolean;
+  readingDone: boolean;
+  percent: number;
+  complete: boolean;
+};
+
+/**
+ * How far a path step is: its words count once answered right, its grammar topic once passed,
+ * its text once read. The three parts weigh the same.
+ */
+export function unitProgress(unit: UnitContent, state: ProgressState): UnitProgress {
+  const wordsTotal = unit.wordIds.length;
+  const wordsDone = unit.wordIds.filter((id) => (state.cards[id]?.box ?? 0) >= 1).length;
+  const grammarPassed = (state.grammar[unit.grammarId] ?? 0) >= GRAMMAR_PASS;
+  const readingDone = state.readings[unit.readingId] !== undefined;
+  const wordShare = wordsTotal === 0 ? 1 : wordsDone / wordsTotal;
+  const complete = wordsDone === wordsTotal && grammarPassed && readingDone;
+  const percent = complete
+    ? 100
+    : Math.min(99, Math.round(((wordShare + Number(grammarPassed) + Number(readingDone)) / 3) * 100));
+  return { wordsDone, wordsTotal, grammarPassed, readingDone, percent, complete };
 }
 
 function numberRecord(value: unknown): Record<string, number> {

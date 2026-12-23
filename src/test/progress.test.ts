@@ -1,6 +1,18 @@
 import { describe, expect, it } from "vitest";
 
-import { addXp, buildSession, currentStreak, emptyProgress, gradeCard, xpToday } from "@/lib/progress";
+import { grammarById } from "@/data/grammar";
+import { b2Path } from "@/data/path";
+import { readingById } from "@/data/readings";
+import { wordIds, wordIdsByTheme } from "@/data/words";
+import {
+  addXp,
+  buildSession,
+  currentStreak,
+  emptyProgress,
+  gradeCard,
+  unitProgress,
+  xpToday,
+} from "@/lib/progress";
 import { answerMatches, similarity } from "@/lib/text";
 
 describe("word schedule", () => {
@@ -54,5 +66,42 @@ describe("answer checking", () => {
   it("scores dictation by the share of words heard, ignoring punctuation", () => {
     expect(similarity("Hur mår du i dag?", "hur mår du i dag")).toBe(1);
     expect(similarity("Hur mår du i dag?", "hur mår du")).toBeCloseTo(0.6);
+  });
+});
+
+describe("path steps", () => {
+  const unit = { wordIds: ["a", "b", "c", "d"], grammarId: "g", readingId: "r" };
+
+  it("counts words answered right once, a grammar score of 80% and a read text", () => {
+    const state = {
+      ...emptyProgress,
+      cards: { a: { box: 1, due: "2026-12-24" }, b: { box: 3, due: "2026-12-30" }, c: { box: 0, due: "2026-12-23" } },
+      grammar: { g: 80 },
+      readings: { r: 1 },
+    };
+    expect(unitProgress(unit, state)).toEqual({
+      wordsDone: 2,
+      wordsTotal: 4,
+      grammarPassed: true,
+      readingDone: true,
+      percent: 83,
+      complete: false,
+    });
+  });
+
+  it("does not pass grammar below 80% and is complete only when all three parts are done", () => {
+    const cards = Object.fromEntries(unit.wordIds.map((id) => [id, { box: 1, due: "2026-12-24" }]));
+    const almost = { ...emptyProgress, cards, grammar: { g: 67 }, readings: { r: 3 } };
+    expect(unitProgress(unit, almost).complete).toBe(false);
+    expect(unitProgress(unit, { ...almost, grammar: { g: 100 } })).toMatchObject({ percent: 100, complete: true });
+  });
+
+  it("gives every step of the B1 to B2 path its own words, grammar topic and text", () => {
+    for (const step of b2Path) {
+      expect(wordIdsByTheme.get(step.theme)?.length).toBe(12);
+      expect(grammarById.has(step.grammarId)).toBe(true);
+      expect(readingById.has(step.readingId)).toBe(true);
+    }
+    expect(new Set(wordIds).size).toBe(wordIds.length);
   });
 });

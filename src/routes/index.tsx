@@ -1,5 +1,5 @@
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
-import { BookOpen, Headphones, Layers, Mic, PenLine } from "lucide-react";
+import { BookOpen, Headphones, Layers, Mic, Milestone, PenLine } from "lucide-react";
 import { useEffect } from "react";
 
 import { Wordmark } from "@/components/app-shell";
@@ -25,8 +25,9 @@ export const Route = createFileRoute("/")({
 });
 
 const parts = [
-  { icon: Layers, name: "Words", text: "95 B1 words that return just before you'd forget them." },
+  { icon: Layers, name: "Words", text: "167 B1 and B2 words that return just before you'd forget them." },
   { icon: PenLine, name: "Grammar", text: "Word order, sin/sitt, the s-passive: the eight things that hold A2 back." },
+  { icon: Milestone, name: "B1 → B2 path", text: "Six themed steps, each with new words, a grammar topic and a text." },
   { icon: BookOpen, name: "Reading", text: "Short texts about life in Sweden, with questions and a glossary." },
   { icon: Headphones, name: "Listening", text: "Hear a sentence, type what you heard." },
   { icon: Mic, name: "Speaking", text: "Say it out loud and see how much was understood." },
@@ -81,7 +82,7 @@ function Index() {
 
         <section aria-labelledby="parts-heading">
           <h2 id="parts-heading" className="text-2xl font-semibold">
-            Five kinds of practice, one daily plan
+            Five kinds of practice, one path to B2
           </h2>
           <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {parts.map(({ icon: Icon, name, text }) => (

@@ -1,3 +1,7 @@
+import { b2GrammarTopics } from "./grammar-b2";
+
+export { b2GrammarTopics };
+
 export type Question = {
   prompt: string;
   /** The first option is the correct one; the screen shuffles them. */
@@ -14,7 +18,7 @@ export type GrammarTopic = {
   questions: Question[];
 };
 
-export const grammarTopics: GrammarTopic[] = [
+export const b1GrammarTopics: GrammarTopic[] = [
   {
     id: "v2",
     title: "Verb in second place",
@@ -195,5 +199,7 @@ export const grammarTopics: GrammarTopic[] = [
     ],
   },
 ];
+
+export const grammarTopics: GrammarTopic[] = [...b1GrammarTopics, ...b2GrammarTopics];
 
 export const grammarById: Map<string, GrammarTopic> = new Map(grammarTopics.map((t) => [t.id, t]));

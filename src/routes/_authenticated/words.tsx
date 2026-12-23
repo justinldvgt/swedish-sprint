@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { Link, createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState, type FormEvent } from "react";
 
 import { PageHeader, Panel } from "@/components/app-shell";
@@ -6,18 +6,23 @@ import { ChoiceQuestion, SpeakButton } from "@/components/quiz";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Progress } from "@/components/ui/progress";
-import { wordById, wordIds, words, type Word } from "@/data/words";
+import { pathUnitById, type PathUnit } from "@/data/path";
+import { wordById, wordIds, wordIdsByTheme, words, type Word } from "@/data/words";
 import { useProgress } from "@/hooks/use-progress";
 import { LEARNED_BOX, addXp, buildSession, gradeCard } from "@/lib/progress";
 import { answerMatches, seededShuffle } from "@/lib/text";
 
 export const Route = createFileRoute("/_authenticated/words")({
+  validateSearch: (search: Record<string, unknown>): { unit?: string } => {
+    const unit = search["unit"];
+    return typeof unit === "string" && unit ? { unit } : {};
+  },
   head: () => ({
     meta: [
       { title: "Words — Lagom" },
-      { name: "description", content: "Practise B1 Swedish words on a memory schedule that brings each one back just in time." },
+      { name: "description", content: "Practise B1 and B2 Swedish words on a memory schedule that brings each one back just in time." },
       { property: "og:title", content: "Words — Lagom" },
-      { property: "og:description", content: "Practise B1 Swedish words on a memory schedule that brings each one back just in time." },
+      { property: "og:description", content: "Practise B1 and B2 Swedish words on a memory schedule that brings each one back just in time." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -28,15 +33,24 @@ export const Route = createFileRoute("/_authenticated/words")({
 const XP_PER_WORD = 5;
 
 function WordsPage() {
+  const { unit: unitId } = Route.useSearch();
+  const unit = unitId ? pathUnitById.get(unitId) : undefined;
+  const ids = unit ? (wordIdsByTheme.get(unit.theme) ?? []) : wordIds;
+  return <WordsSession key={unit?.id ?? "all"} ids={ids} unit={unit} />;
+}
+
+function WordsSession({ ids, unit }: { ids: string[]; unit: PathUnit | undefined }) {
   const { state, today } = useProgress();
+  // A path step introduces all of its words in one round.
+  const session = () => buildSession(ids, state.cards, today, unit ? ids.length : undefined);
   const [round, setRound] = useState(0);
-  const [queue, setQueue] = useState<string[]>(() => buildSession(wordIds, state.cards, today));
+  const [queue, setQueue] = useState<string[]>(session);
   const [total, setTotal] = useState(queue.length);
   const [earned, setEarned] = useState(0);
-  const learned = Object.values(state.cards).filter((c) => c.box >= LEARNED_BOX).length;
+  const learned = ids.filter((id) => (state.cards[id]?.box ?? 0) >= LEARNED_BOX).length;
 
   function restart() {
-    const next = buildSession(wordIds, state.cards, today);
+    const next = session();
     setQueue(next);
     setTotal(next.length);
     setEarned(0);
@@ -48,8 +62,8 @@ function WordsPage() {
 
   return (
     <>
-      <PageHeader eyebrow="Ordförråd" title="Words">
-        {learned} of {words.length} words learned. New words start as a choice; once you know them, you type
+      <PageHeader eyebrow="Ordförråd" title={unit ? `Words: ${unit.title}` : "Words"}>
+        {learned} of {ids.length} words learned. New words start as a choice; once you know them, you type
         the Swedish yourself.
       </PageHeader>
 
@@ -77,13 +91,22 @@ function WordsPage() {
           <p className="mt-2 text-muted-foreground">
             {total > 0
               ? `You earned ${earned} XP. The words come back when it's time to refresh them.`
-              : "You have seen every word and none is due yet. Come back tomorrow."}
+              : unit
+                ? "You have seen every word in this step and none is due yet."
+                : "You have seen every word and none is due yet. Come back tomorrow."}
           </p>
-          {buildSession(wordIds, state.cards, today).length > 0 ? (
-            <Button className="mt-5 h-11 rounded-full px-6" onClick={restart}>
-              Practise more words
-            </Button>
-          ) : null}
+          <div className="mt-5 flex flex-wrap justify-center gap-3">
+            {session().length > 0 ? (
+              <Button className="h-11 rounded-full px-6" onClick={restart}>
+                Practise more words
+              </Button>
+            ) : null}
+            {unit ? (
+              <Button asChild variant="outline" className="h-11 rounded-full px-6">
+                <Link to="/path">Back to the path</Link>
+              </Button>
+            ) : null}
+          </div>
         </Panel>
       )}
     </>

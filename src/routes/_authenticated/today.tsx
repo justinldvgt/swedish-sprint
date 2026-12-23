@@ -1,13 +1,22 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
-import { ArrowRight, BookOpen, Headphones, Layers, Mic, PenLine } from "lucide-react";
+import { ArrowRight, BookOpen, Headphones, Layers, Mic, Milestone, PenLine } from "lucide-react";
 
 import { PageHeader, Panel } from "@/components/app-shell";
 import { Progress } from "@/components/ui/progress";
 import { grammarTopics } from "@/data/grammar";
+import { b2Path } from "@/data/path";
 import { readings } from "@/data/readings";
-import { wordIds } from "@/data/words";
+import { wordIds, wordIdsByTheme } from "@/data/words";
 import { useProgress } from "@/hooks/use-progress";
-import { DAILY_GOAL, LEARNED_BOX, buildSession, currentStreak, xpToday } from "@/lib/progress";
+import {
+  DAILY_GOAL,
+  GRAMMAR_PASS,
+  LEARNED_BOX,
+  buildSession,
+  currentStreak,
+  unitProgress,
+  xpToday,
+} from "@/lib/progress";
 
 export const Route = createFileRoute("/_authenticated/today")({
   head: () => ({
@@ -29,9 +38,9 @@ function Today() {
   const streak = currentStreak(state, today);
   const wordsWaiting = buildSession(wordIds, state.cards, today).length;
   const learned = Object.values(state.cards).filter((c) => c.box >= LEARNED_BOX).length;
-  const grammarDone = grammarTopics.filter((t) => (state.grammar[t.id] ?? 0) >= 80).length;
+  const grammarDone = grammarTopics.filter((t) => (state.grammar[t.id] ?? 0) >= GRAMMAR_PASS).length;
   const readingsDone = readings.filter((r) => state.readings[r.id] !== undefined).length;
-  const nextTopic = grammarTopics.find((t) => (state.grammar[t.id] ?? 0) < 80);
+  const nextTopic = grammarTopics.find((t) => (state.grammar[t.id] ?? 0) < GRAMMAR_PASS);
   const nextReading = readings.find((r) => state.readings[r.id] === undefined);
   const course = Math.round(
     (learned / wordIds.length) * 50 +
@@ -39,9 +48,19 @@ function Today() {
       (readingsDone / readings.length) * 20,
   );
 
+  const nextStep = b2Path.findIndex(
+    (unit) =>
+      !unitProgress(
+        { wordIds: wordIdsByTheme.get(unit.theme) ?? [], grammarId: unit.grammarId, readingId: unit.readingId },
+        state,
+      ).complete,
+  );
+  const nextUnit = b2Path[nextStep];
+
   const plan = [
+    { to: "/path", icon: Milestone, name: "B1 → B2 path", detail: nextUnit ? `Step ${nextStep + 1} of ${b2Path.length}: ${nextUnit.title}` : "All steps complete" },
     { to: "/words", icon: Layers, name: "Words", detail: wordsWaiting > 0 ? `${wordsWaiting} waiting for you` : "All caught up for today" },
-    { to: "/grammar", icon: PenLine, name: "Grammar", detail: nextTopic ? `Next: ${nextTopic.title}` : "All eight topics passed" },
+    { to: "/grammar", icon: PenLine, name: "Grammar", detail: nextTopic ? `Next: ${nextTopic.title}` : "All topics passed" },
     { to: "/reading", icon: BookOpen, name: "Reading", detail: nextReading ? `Next: ${nextReading.title}` : "All texts read" },
     { to: "/listen", icon: Headphones, name: "Listening", detail: `${state.listened} practised so far` },
     { to: "/speak", icon: Mic, name: "Speaking", detail: `${state.spoken} practised so far` },
